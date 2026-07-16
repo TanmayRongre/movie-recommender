@@ -154,7 +154,10 @@ export default function App() {
     setError(null);
 
     try {
-      const { data } = await axios.get(`${import.meta.env.BASE_URL}movies.json`);
+      // Fetching from GitHub raw content — works locally AND on GitHub Pages
+      const { data } = await axios.get(
+        'https://raw.githubusercontent.com/TanmayRongre/movie-recommender/main/public/movies.json'
+      );
       setMovies(data);
     } catch (err) {
       setError(
