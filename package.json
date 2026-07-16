@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "homepage": "https://tanmay-sketch.github.io/movie-recommender/",
+  "homepage": "https://TanmayRongre.github.io/movie-recommender/",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

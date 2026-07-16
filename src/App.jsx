@@ -154,7 +154,7 @@ export default function App() {
     setError(null);
 
     try {
-      const { data } = await axios.get('/movies.json');
+      const { data } = await axios.get(`${import.meta.env.BASE_URL}movies.json`);
       setMovies(data);
     } catch (err) {
       setError(
