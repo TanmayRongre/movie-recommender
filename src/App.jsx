@@ -1,6 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import React, { useContext } from 'react';
 import { Routes, Route, useNavigate, useParams } from 'react-router-dom';
+
+// 🔑 Importing our custom hooks that use useContext() internally
+import { useTheme } from './context/ThemeContext.jsx';
+import { useMovies } from './context/MovieContext.jsx';
 
 /* ══════════════════════════════════════
    STAR RATING — converts /10 → 5 stars
@@ -42,7 +45,35 @@ function SkeletonCard({ delay = 0 }) {
 }
 
 /* ══════════════════════════════════════
+   THEME TOGGLE BUTTON
+   3️⃣ Consuming ThemeContext in a component
+══════════════════════════════════════ */
+function ThemeToggle() {
+  // useContext consumed via custom hook useTheme()
+  const { theme, toggleTheme } = useTheme();
+  const isDark = theme === 'dark';
+
+  return (
+    <button
+      id="theme-toggle"
+      className="theme-toggle-btn"
+      onClick={toggleTheme}
+      title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      aria-label="Toggle theme"
+    >
+      <span className="theme-toggle-icon">
+        {isDark ? '☀️' : '🌙'}
+      </span>
+      <span className="theme-toggle-label">
+        {isDark ? 'Light' : 'Dark'}
+      </span>
+    </button>
+  );
+}
+
+/* ══════════════════════════════════════
    MOVIE CARD
+   3️⃣ Consuming MovieContext for navigation
 ══════════════════════════════════════ */
 function MovieCard({ movie, index }) {
   const navigate = useNavigate();
@@ -71,7 +102,6 @@ function MovieCard({ movie, index }) {
             loading="lazy"
             onError={e => {
               e.currentTarget.style.display = 'none';
-              // show emoji fallback
               const fb = document.createElement('div');
               fb.className = 'poster-no-img';
               fb.textContent = '🎬';
@@ -84,7 +114,6 @@ function MovieCard({ movie, index }) {
 
         <div className="poster-gradient" />
 
-        {/* Rating badge */}
         {movie.rating != null && (
           <span className="badge-rating">
             <span style={{ color: '#f5c518' }}>★</span>
@@ -92,7 +121,6 @@ function MovieCard({ movie, index }) {
           </span>
         )}
 
-        {/* Year badge */}
         {movie.year && (
           <span className="badge-year">{movie.year}</span>
         )}
@@ -148,10 +176,17 @@ function MovieCard({ movie, index }) {
 
 /* ══════════════════════════════════════
    MOVIE DETAILS PAGE
+   3️⃣ Consuming MovieContext — no props needed!
 ══════════════════════════════════════ */
-function MovieDetails({ movies }) {
+function MovieDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  // ✅ Reading from MovieContext instead of props
+  const { movies } = useMovies();
+
+  // ✅ Reading from ThemeContext for themed back button
+  const { theme } = useTheme();
 
   const movie = movies.find(m => String(m.id) === id) || movies[parseInt(id, 10)];
 
@@ -170,8 +205,8 @@ function MovieDetails({ movies }) {
 
   return (
     <div className="app-wrapper" style={{ padding: '40px' }}>
-      <button 
-        className="retry-btn" 
+      <button
+        className="retry-btn"
         onClick={() => navigate(-1)}
         style={{ marginBottom: '30px' }}
       >
@@ -191,10 +226,10 @@ function MovieDetails({ movies }) {
         ) : (
           <div className="poster-no-img" style={{ width: '300px', height: '450px', borderRadius: '12px', fontSize: '4rem', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#2a2a2a' }}>🎬</div>
         )}
-        
+
         <div style={{ flex: 1, minWidth: '300px' }}>
           <h1 style={{ fontSize: '3rem', marginBottom: '15px', color: 'var(--text-main)' }}>{movie.title}</h1>
-          
+
           <div style={{ display: 'flex', gap: '15px', marginBottom: '25px', flexWrap: 'wrap', alignItems: 'center' }}>
             {movie.year && <span className="badge-year" style={{ position: 'static', padding: '6px 12px', fontSize: '1rem' }}>{movie.year}</span>}
             {movie.rating != null && (
@@ -223,14 +258,21 @@ function MovieDetails({ movies }) {
             <h3 style={{ marginBottom: '10px', color: 'var(--gold)', fontSize: '1.4rem' }}>Plot</h3>
             <p style={{ lineHeight: '1.8', fontSize: '1.1rem', color: 'var(--text-main)' }}>{movie.plot || 'No plot available.'}</p>
           </div>
-          
+
+          {/* Theme indicator — shows current theme from context */}
+          <div className="theme-badge">
+            <span>🎨 Viewing in </span>
+            <strong style={{ textTransform: 'capitalize' }}>{theme} mode</strong>
+            <span> · Toggle from the top bar</span>
+          </div>
+
           {movie.imdbId && (
             <a
               href={`https://www.imdb.com/title/${movie.imdbId}/`}
               target="_blank"
               rel="noreferrer"
               className="imdb-btn"
-              style={{ display: 'inline-block', fontSize: '1.1rem', padding: '12px 24px' }}
+              style={{ display: 'inline-block', fontSize: '1.1rem', padding: '12px 24px', marginTop: '16px' }}
             >
               View on IMDb ↗
             </a>
@@ -243,8 +285,21 @@ function MovieDetails({ movies }) {
 
 /* ══════════════════════════════════════
    HOME PAGE
+   3️⃣ Consuming MovieContext — no props needed!
 ══════════════════════════════════════ */
-function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetchKey, setFetchKey, allGenres, filtered }) {
+function Home() {
+  // ✅ All data from MovieContext via useMovies()
+  const {
+    movies,
+    loading,
+    error,
+    search, setSearch,
+    genre,  setGenre,
+    setFetchKey,
+    allGenres,
+    filtered,
+  } = useMovies();
+
   return (
     <div className="app-wrapper">
       {/* ── Hero Banner ── */}
@@ -289,7 +344,6 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
           />
         </div>
 
-        {/* ── Refresh Button (Bonus Task) ── */}
         <button
           id="refresh-btn"
           className="refresh-btn"
@@ -313,7 +367,7 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
         </button>
       </div>
 
-      {/* ── Genre Pills (shown after load) ── */}
+      {/* ── Genre Pills ── */}
       {!loading && !error && (
         <div className="genre-pills">
           {allGenres.map(g => (
@@ -328,7 +382,7 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
         </div>
       )}
 
-      {/* ══ Loading State (Bonus Task) ══ */}
+      {/* ── Loading State ── */}
       {loading && (
         <>
           <div className="loading-state">
@@ -343,7 +397,7 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
         </>
       )}
 
-      {/* ══ Error State (Bonus Task — try...catch) ══ */}
+      {/* ── Error State ── */}
       {!loading && error && (
         <div className="error-box">
           <svg
@@ -370,7 +424,7 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
         </div>
       )}
 
-      {/* ══ Movie Grid ══ */}
+      {/* ── Movie Grid ── */}
       {!loading && !error && (
         <>
           <p className="results-meta">
@@ -406,64 +460,14 @@ function Home({ movies, loading, error, search, setSearch, genre, setGenre, fetc
 
 /* ══════════════════════════════════════
    MAIN APP
+   – Topbar consumes both contexts
+   – Routes use context-aware components
 ══════════════════════════════════════ */
 export default function App() {
-  const [movies, setMovies] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
-  const [genre, setGenre] = useState('All');
-  const [fetchKey, setFetchKey] = useState(0); // bump to refresh
   const navigate = useNavigate();
 
-  /* ── Fetch using useEffect + Axios ── */
-  const fetchMovies = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Fetching from GitHub raw content — works locally AND on GitHub Pages
-      const { data } = await axios.get(
-        'https://raw.githubusercontent.com/TanmayRongre/movie-recommender/main/public/movies.json'
-      );
-      setMovies(data);
-    } catch (err) {
-      setError(
-        err.response
-          ? `Server error ${err.response.status}: ${err.response.statusText}`
-          : err.message === 'Network Error'
-            ? 'Network error — check your internet connection.'
-            : `Something went wrong: ${err.message}`
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchKey]); 
-
-  useEffect(() => {
-    fetchMovies();
-  }, [fetchMovies]);
-
-  /* ── Derived state ── */
-  const allGenres = [
-    'All',
-    ...new Set(
-      movies.flatMap(m =>
-        (Array.isArray(m.genre) ? m.genre : [m.genre]).filter(Boolean)
-      )
-    ),
-  ];
-
-  const filtered = movies.filter(m => {
-    const q = search.toLowerCase();
-    const matchQ =
-      m.title?.toLowerCase().includes(q) ||
-      m.director?.toLowerCase().includes(q) ||
-      m.actors?.toLowerCase().includes(q);
-    const genres = Array.isArray(m.genre) ? m.genre : [m.genre];
-    const matchG = genre === 'All' || genres.includes(genre);
-    return matchQ && matchG;
-  });
+  // ✅ Consuming MovieContext for movie count in topbar
+  const { movies } = useMovies();
 
   return (
     <>
@@ -477,31 +481,25 @@ export default function App() {
           </div>
         </div>
 
-        <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'right' }}>
-          <span style={{ color: 'var(--gold)', fontWeight: 700 }}>
-            {movies.length}
-          </span>{' '}
-          movies loaded
+        <div className="topbar-right">
+          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'right' }}>
+            <span style={{ color: 'var(--gold)', fontWeight: 700 }}>
+              {movies.length}
+            </span>{' '}
+            movies loaded
+          </div>
+
+          {/* 🎨 BONUS TASK — Theme toggle, reads from ThemeContext */}
+          <ThemeToggle />
         </div>
       </header>
 
       <Routes>
-        <Route path="/" element={
-          <Home 
-            movies={movies}
-            loading={loading}
-            error={error}
-            search={search}
-            setSearch={setSearch}
-            genre={genre}
-            setGenre={setGenre}
-            fetchKey={fetchKey}
-            setFetchKey={setFetchKey}
-            allGenres={allGenres}
-            filtered={filtered}
-          />
-        } />
-        <Route path="/movie/:id" element={<MovieDetails movies={movies} />} />
+        {/* Home consumes MovieContext directly — no props! */}
+        <Route path="/" element={<Home />} />
+
+        {/* MovieDetails consumes both MovieContext & ThemeContext */}
+        <Route path="/movie/:id" element={<MovieDetails />} />
       </Routes>
     </>
   );

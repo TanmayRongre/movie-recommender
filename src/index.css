@@ -1,6 +1,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
 
+/* ══ DARK THEME (default) ══ */
 :root {
   --sans:    'DM Sans', system-ui, sans-serif;
   --serif:   'Playfair Display', Georgia, serif;
@@ -28,6 +29,36 @@
   --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
   --shadow-lg: 0 12px 40px rgba(0,0,0,0.6);
   --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+
+  /* Alias for detail page */
+  --card-bg:  #161b22;
+  --text-main: #e6edf3;
+}
+
+/* ══ LIGHT THEME — applied via data-theme="light" on <html> ══ */
+[data-theme="light"] {
+  --bg:          #f0f2f5;
+  --bg-card:     #ffffff;
+  --bg-elevated: #e8eaed;
+  --border:      rgba(0,0,0,0.10);
+  --border-hover:rgba(200,150,0,0.5);
+
+  --text-primary:   #1a1f2e;
+  --text-secondary: #4a5568;
+  --text-muted:     #a0aec0;
+
+  --gold:       #c89600;
+  --gold-dim:   rgba(200,150,0,0.10);
+  --gold-border:rgba(200,150,0,0.30);
+  --danger:     #e53e3e;
+  --accent:     #2b6cb0;
+
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.10);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.18);
+
+  --card-bg:  #ffffff;
+  --text-main: #1a1f2e;
 }
 
 /* ── Reset ── */
@@ -87,6 +118,55 @@ body {
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
   gap: 16px;
+  transition: background var(--transition), border-color var(--transition);
+}
+[data-theme="light"] .topbar {
+  background: rgba(240,242,245,0.92);
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* ── Theme Toggle Button (Bonus Task) ── */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 99px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+.theme-toggle-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: var(--gold-dim);
+  transform: scale(1.04);
+}
+.theme-toggle-icon { font-size: 1rem; line-height: 1; }
+.theme-toggle-label { font-size: 0.8rem; }
+
+/* ── Theme badge on detail page ── */
+.theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  margin-bottom: 16px;
 }
 .topbar-brand {
   display: flex;
@@ -119,7 +199,7 @@ body {
 
 /* ── Hero ── */
 .hero {
-  background: linear-gradient(135deg, #0d1117 0%, #161b22 55%, #0d1117 100%);
+  background: linear-gradient(135deg, var(--bg) 0%, var(--bg-card) 55%, var(--bg) 100%);
   border-radius: var(--radius-lg);
   padding: 60px 48px;
   margin: 32px 0;
@@ -480,4 +560,23 @@ body {
   .topbar { padding: 14px 16px; }
   .app-wrapper { padding: 0 16px 48px; }
   .movie-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 14px; }
+  .theme-toggle-label { display: none; }
+}
+
+/* ── Light theme body override ── */
+[data-theme="light"] body {
+  background: var(--bg);
+  color: var(--text-primary);
+}
+[data-theme="light"] .search-input {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+[data-theme="light"] .poster-no-img {
+  background: linear-gradient(135deg, #e8eaed, #d1d5db);
+}
+[data-theme="light"] .skeleton-line {
+  background: linear-gradient(90deg, #e2e8f0 25%, #edf2f7 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
 }
